@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span>Placement<em>Pro</em></span>
+    </div>
+    <div class="sidebar-user">
+      <div class="sidebar-user-name" id="sidebarName">{{ user_name }}</div>
+      <div class="sidebar-user-email" id="sidebarEmail">{{ user_email }}</div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('dashboard') }}"    class="nav-item {% if active_tab=='dashboard'    %}active{% endif %}"><span class="nav-icon">⚡</span> Dashboard</a>
+      <a href="{{ url_for('applications') }}" class="nav-item {% if active_tab=='applications' %}active{% endif %}"><span class="nav-icon">📋</span> Applications</a>
+      <a href="{{ url_for('preparation') }}"  class="nav-item {% if active_tab=='preparation'  %}active{% endif %}"><span class="nav-icon">📚</span> Preparation</a>
+      <a href="{{ url_for('practice') }}"     class="nav-item {% if active_tab=='practice'     %}active{% endif %}"><span class="nav-icon">🧪</span> Practice Tests</a>
+      <a href="{{ url_for('interviews') }}"   class="nav-item {% if active_tab=='interviews'   %}active{% endif %}"><span class="nav-icon">🎯</span> Interviews</a>
+      <a href="{{ url_for('reminders') }}"    class="nav-item {% if active_tab=='reminders'    %}active{% endif %}"><span class="nav-icon">🔔</span> Reminders</a>
+      <a href="{{ url_for('profile') }}"      class="nav-item {% if active_tab=='profile'      %}active{% endif %}"><span class="nav-icon">👤</span> Profile</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="{{ url_for('logout') }}" class="nav-item" style="color:var(--red);">
+        <span class="nav-icon">🚪</span> Logout
+      </a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main-content">
+    <div class="topbar">
+      <button class="topbar-menu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <div class="topbar-title">{% block page_heading %}{% endblock %}</div>
+      {% block topbar_actions %}{% endblock %}
+    </div>
+    <div class="content-area">
+      {% block page_content %}{% endblock %}
+    </div>
+  </main>
+</div>
+
+<!-- Inject server session for JS -->
+<script>
+window.PP_SESSION = { email: {{ user_email|tojson }}, name: {{ user_name|tojson }} };
+{% block page_data %}{% endblock %}
+</script>
+{% endblock %}

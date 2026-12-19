@@ -1,0 +1,188 @@
+{% extends "base_app.html" %}
+{% block title %}Profile – PlacementPro{% endblock %}
+{% block page_heading %}My Profile{% endblock %}
+
+{% block page_content %}
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:800px;">
+
+  <!-- Profile Card -->
+  <div class="card">
+    <div class="card-title" style="margin-bottom:20px;">Account Details</div>
+
+    <div class="form-error" id="profileError"></div>
+    <div class="form-error" id="profileSuccess" style="background:var(--green-dim);border-color:rgba(16,185,129,0.3);color:var(--green);"></div>
+
+    <div class="form-group">
+      <label class="form-label">Full Name</label>
+      <input type="text" class="form-input" id="profileName" value="{{ user_name }}">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <input type="email" class="form-input" value="{{ user_email }}" disabled
+             style="opacity:0.5;cursor:not-allowed;">
+    </div>
+    <div class="form-group">
+      <label class="form-label">College</label>
+      <input type="text" class="form-input" id="profileCollege" placeholder="Your college name">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Branch</label>
+      <input type="text" class="form-input" id="profileBranch" placeholder="e.g. Computer Science">
+    </div>
+    <button class="btn btn-primary" onclick="saveProfile()" style="width:100%;justify-content:center;margin-top:4px;">
+      Save Changes
+    </button>
+  </div>
+
+  <!-- Stats + Export Card -->
+  <div>
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title" style="margin-bottom:16px;">Your Statistics</div>
+      <div id="profileStats" style="font-size:14px;color:var(--text2);">Loading…</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:8px;">Export Data</div>
+      <div class="card-sub" style="margin-bottom:16px;">Download all your PlacementPro data</div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-ghost btn-sm" onclick="exportData('json')" style="flex:1;justify-content:center;">
+          📄 Export JSON
+        </button>
+        <button class="btn btn-ghost btn-sm" onclick="exportData('csv')" style="flex:1;justify-content:center;">
+          📊 Export CSV
+        </button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="card-title" style="margin-bottom:8px;color:var(--red);">Danger Zone</div>
+      <div class="card-sub" style="margin-bottom:16px;">This will permanently delete all your data</div>
+      <button class="btn btn-danger btn-sm" onclick="clearAllData()" style="width:100%;justify-content:center;">
+        🗑️ Clear All Data
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  initPage('profile');
+
+  // Load saved profile fields
+  const users = store.get('pp_users');
+  const me = users.find(u => u.email === currentUser.email);
+  if (me) {
+    if (me.college) document.getElementById('profileCollege').value = me.college;
+    if (me.branch)  document.getElementById('profileBranch').value  = me.branch;
+  }
+
+  // Stats
+  const apps       = getData('apps');
+  const prep       = getData('prep');
+  const interviews = getData('interviews');
+  const reminders  = getData('reminders');
+  const ptHistory  = getData('ptHistory');
+  document.getElementById('profileStats').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div style="background:var(--surface2);border-radius:8px;padding:12px;text-align:center;">
+        <div style="font-family:var(--font-display);font-size:24px;font-weight:800;color:var(--primary-glow);">${apps.length}</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:2px;">Applications</div>
+      </div>
+      <div style="background:var(--surface2);border-radius:8px;padding:12px;text-align:center;">
+        <div style="font-family:var(--font-display);font-size:24px;font-weight:800;color:var(--accent);">${prep.length}</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:2px;">Prep Sessions</div>
+      </div>
+      <div style="background:var(--surface2);border-radius:8px;padding:12px;text-align:center;">
+        <div style="font-family:var(--font-display);font-size:24px;font-weight:800;color:var(--green);">${interviews.length}</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:2px;">Interviews</div>
+      </div>
+      <div style="background:var(--surface2);border-radius:8px;padding:12px;text-align:center;">
+        <div style="font-family:var(--font-display);font-size:24px;font-weight:800;color:var(--gold);">${ptHistory.length}</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:2px;">Practice Tests</div>
+      </div>
+    </div>`;
+});
+
+function saveProfile() {
+  const name    = document.getElementById('profileName').value.trim();
+  const college = document.getElementById('profileCollege').value.trim();
+  const branch  = document.getElementById('profileBranch').value.trim();
+  const errEl   = document.getElementById('profileError');
+  const okEl    = document.getElementById('profileSuccess');
+
+  if (!name) {
+    errEl.textContent = 'Name cannot be empty.';
+    errEl.classList.add('show'); okEl.classList.remove('show'); return;
+  }
+
+  // Update localStorage
+  const users = store.get('pp_users');
+  const idx   = users.findIndex(u => u.email === currentUser.email);
+  if (idx >= 0) {
+    users[idx] = { ...users[idx], name, college, branch };
+    store.set('pp_users', users);
+    currentUser = users[idx];
+    setSession(currentUser);
+    document.getElementById('sidebarName').textContent = name;
+  }
+
+  // Sync with Flask session
+  fetch('/profile', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name })
+  });
+
+  errEl.classList.remove('show');
+  okEl.textContent = 'Profile updated successfully!';
+  okEl.classList.add('show');
+  setTimeout(() => okEl.classList.remove('show'), 3000);
+  toast('Profile updated!', 'success');
+}
+
+function exportData(fmt) {
+  const payload = {
+    apps:       getData('apps'),
+    prep:       getData('prep'),
+    interviews: getData('interviews'),
+    reminders:  getData('reminders'),
+    ptHistory:  getData('ptHistory'),
+  };
+
+  if (fmt === 'json') {
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    downloadBlob(blob, 'placementpro_data.json');
+  } else {
+    // CSV — build client-side
+    let csv = '';
+    csv += 'APPLICATIONS\nCompany,Role,Date,Status\n';
+    payload.apps.forEach(a => csv += `"${a.company}","${a.role}","${a.date}","${a.status}"\n`);
+    csv += '\nPREP SESSIONS\nCategory,Topic,Score,Date\n';
+    payload.prep.forEach(p => csv += `"${p.category}","${p.topic}",${p.score},"${p.date}"\n`);
+    csv += '\nINTERVIEWS\nCompany,Round,Result\n';
+    payload.interviews.forEach(i => csv += `"${i.company}","${i.round}","${i.result}"\n`);
+    csv += '\nPRACTICE TESTS\nType,Score%,Correct,Total,Time,Date\n';
+    payload.ptHistory.forEach(h => csv += `"${h.type}",${h.score},${h.correct},${h.total},"${h.timeTaken}","${h.date}"\n`);
+    const blob = new Blob([csv], { type: 'text/csv' });
+    downloadBlob(blob, 'placementpro_data.csv');
+  }
+  toast(`Data exported as ${fmt.toUpperCase()}!`, 'success');
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a   = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function clearAllData() {
+  if (!confirm('Are you sure? This will delete ALL your applications, prep logs, interviews, reminders, and test history. This cannot be undone.')) return;
+  ['apps','prep','interviews','reminders','ptHistory'].forEach(k => setData(k, []));
+  toast('All data cleared.', 'info');
+  setTimeout(() => location.reload(), 800);
+}
+</script>
+{% endblock %}

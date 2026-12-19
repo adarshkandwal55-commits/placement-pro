@@ -1,0 +1,22 @@
+{% extends "base_app.html" %}
+{% block title %}Reminders – PlacementPro{% endblock %}
+{% block page_heading %}Interview Reminders{% endblock %}
+{% block topbar_actions %}
+  <button class="btn btn-primary btn-sm" onclick="openModal('addReminder')">+ Add Reminder</button>
+{% endblock %}
+
+{% block page_content %}
+<div class="reminder-list" id="remindersList">
+  <div class="empty-state">
+    <div class="empty-icon">🔔</div>
+    <h3>No reminders set</h3>
+    <p>Add interview reminders to stay on track</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => { initPage('reminders'); renderReminders(); });
+</script>
+{% endblock %}

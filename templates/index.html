@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}PlacementPro – Intelligent Placement Tracker{% endblock %}
+
+{% block body %}
+<nav class="nav">
+  <div class="nav-logo">Placement<span>Pro</span></div>
+  <div class="nav-actions">
+    <a href="{{ url_for('login') }}" class="btn btn-ghost">Login</a>
+    <a href="{{ url_for('register') }}" class="btn btn-primary">Get Started</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div style="position:relative;z-index:1;">
+    <div class="hero-badge">✦ Intelligent Placement Manager</div>
+    <h1>Track. Prepare.<br><span class="grad">Get Placed.</span></h1>
+    <p class="hero-sub">One platform to manage all your placement applications, track preparation, and measure readiness — intelligently.</p>
+    <div class="hero-ctas">
+      <a href="{{ url_for('register') }}" class="btn btn-primary" style="padding:12px 28px;font-size:15px;">Start for Free →</a>
+      <a href="{{ url_for('login') }}" class="btn btn-ghost" style="padding:12px 28px;font-size:15px;">Sign In</a>
+    </div>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-item"><div class="stat-num">500+</div><div class="stat-label">Students using PlacementPro</div></div>
+  <div class="stat-item"><div class="stat-num">12k+</div><div class="stat-label">Applications tracked</div></div>
+  <div class="stat-item"><div class="stat-num">89%</div><div class="stat-label">Placement rate improvement</div></div>
+  <div class="stat-item"><div class="stat-num">4.9★</div><div class="stat-label">Student satisfaction</div></div>
+</div>
+
+<div class="section">
+  <div class="section-tag">// Features</div>
+  <div class="section-title">Everything you need to get placed</div>
+  <div class="section-sub">From application tracking to intelligent readiness scoring — all in one place.</div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">📋</div>
+      <h3>Application Tracking</h3>
+      <p>Add, edit and track every company you've applied to. Know your status at a glance — Applied, Interview, Selected.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📚</div>
+      <h3>Preparation Logs</h3>
+      <p>Log your practice scores by topic — Aptitude, Technical, HR. Identify weak areas before it's too late.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🧪</div>
+      <h3>Practice Tests</h3>
+      <p>Take timed Aptitude and Technical MCQ tests with instant scoring, answer review, and auto prep-log updates.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎯</div>
+      <h3>Interview Analytics</h3>
+      <p>Record every interview round and result. Track your conversion rate and see where you're losing offers.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3>Readiness Score</h3>
+      <p>Weighted scoring (0–100) based on your aptitude, technical, HR performance and interview success rate.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💡</div>
+      <h3>Smart Suggestions</h3>
+      <p>Get personalized, actionable recommendations based on your weakest areas. Know exactly what to improve.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔔</div>
+      <h3>Interview Reminders</h3>
+      <p>Never miss an interview again. Set reminders with date and time. Upcoming slots always on your dashboard.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>Analytics Dashboard</h3>
+      <p>Six live Chart.js visualizations — application status, prep categories, interview success, and more.</p>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <p>© 2025 PlacementPro · Built for college students · <a href="{{ url_for('register') }}">Get started free</a></p>
+</div>
+{% endblock %}

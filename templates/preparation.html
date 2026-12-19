@@ -1,0 +1,43 @@
+{% extends "base_app.html" %}
+{% block title %}Preparation – PlacementPro{% endblock %}
+{% block page_heading %}Preparation Log{% endblock %}
+{% block topbar_actions %}
+  <button class="btn btn-primary btn-sm" onclick="openModal('addPrep')">+ Log Session</button>
+{% endblock %}
+
+{% block page_content %}
+<!-- Stats -->
+<div class="prep-grid" style="margin-bottom:20px;">
+  <div class="prep-stat">
+    <div class="prep-stat-val" id="prepAptAvg" style="color:var(--accent);">—</div>
+    <div class="prep-stat-label">Aptitude Avg</div>
+  </div>
+  <div class="prep-stat">
+    <div class="prep-stat-val" id="prepTechAvg" style="color:var(--primary-glow);">—</div>
+    <div class="prep-stat-label">Technical Avg</div>
+  </div>
+  <div class="prep-stat">
+    <div class="prep-stat-val" id="prepHRAvg" style="color:var(--green);">—</div>
+    <div class="prep-stat-label">HR Prep Avg</div>
+  </div>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Category</th><th>Topic</th><th>Score</th><th>Date</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="prepTableBody">
+      <tr class="empty-row"><td colspan="5">No prep sessions logged. Add one!</td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => { initPage('preparation'); renderPrep(); });
+</script>
+{% endblock %}

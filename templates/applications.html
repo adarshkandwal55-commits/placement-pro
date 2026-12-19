@@ -1,0 +1,46 @@
+{% extends "base_app.html" %}
+{% block title %}Applications – PlacementPro{% endblock %}
+{% block page_heading %}Applications{% endblock %}
+{% block topbar_actions %}
+  <button class="btn btn-primary btn-sm" onclick="openModal('addApp')">+ Add Application</button>
+{% endblock %}
+
+{% block page_content %}
+<!-- Filter + Search Bar -->
+<div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;align-items:center;">
+  <select class="form-select" id="appStatusFilter" onchange="renderApps()" style="width:auto;min-width:160px;">
+    <option value="">All Statuses</option>
+    <option value="Applied">Applied</option>
+    <option value="Online Test">Online Test</option>
+    <option value="Interview">Interview</option>
+    <option value="Rejected">Rejected</option>
+    <option value="Selected">Selected</option>
+  </select>
+  <input class="form-input" id="appSearch" placeholder="🔍  Search company or role…"
+         oninput="renderApps()" style="max-width:280px;">
+  <span id="appsCount" style="font-size:13px;color:var(--text3);margin-left:auto;"></span>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Company</th>
+        <th>Role</th>
+        <th>Date Applied</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="appsTableBody">
+      <tr class="empty-row"><td colspan="5">Loading…</td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => { initPage('applications'); renderApps(); });
+</script>
+{% endblock %}

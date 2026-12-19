@@ -1,0 +1,155 @@
+{% extends "base_app.html" %}
+{% block title %}Practice Tests – PlacementPro{% endblock %}
+{% block page_heading %}Practice Tests{% endblock %}
+
+{% block page_content %}
+
+<!-- HOME SCREEN -->
+<div id="practice-home">
+  <!-- Stats -->
+  <div class="pt-stats-row">
+    <div class="prep-stat"><div class="prep-stat-val" id="ptTotalAttempts" style="color:var(--primary-glow);">0</div><div class="prep-stat-label">Tests Attempted</div></div>
+    <div class="prep-stat"><div class="prep-stat-val" id="ptAptBest" style="color:var(--accent);">—</div><div class="prep-stat-label">Best Aptitude</div></div>
+    <div class="prep-stat"><div class="prep-stat-val" id="ptTechBest" style="color:var(--gold);">—</div><div class="prep-stat-label">Best Technical</div></div>
+    <div class="prep-stat"><div class="prep-stat-val" id="ptAvgScore" style="color:var(--green);">—</div><div class="prep-stat-label">Overall Avg</div></div>
+  </div>
+
+  <!-- Type Cards -->
+  <div class="pt-type-row" style="margin-bottom:24px;">
+    <div class="pt-type-card" onclick="startTestConfig('Aptitude')">
+      <div class="pt-type-icon">🔢</div>
+      <div class="pt-type-name">Aptitude Test</div>
+      <div class="pt-type-desc">Number series, percentages, time &amp; work, probability, ratios, averages, profit &amp; loss</div>
+      <div class="pt-type-meta">
+        <span class="badge badge-test">10–30 Questions</span>
+        <span class="badge badge-applied">Timed</span>
+      </div>
+      <button class="btn btn-primary btn-sm" style="margin-top:16px;width:100%;justify-content:center;">Start Test →</button>
+    </div>
+    <div class="pt-type-card" onclick="startTestConfig('Technical')">
+      <div class="pt-type-icon">💻</div>
+      <div class="pt-type-name">Technical Test</div>
+      <div class="pt-type-desc">DSA, OOP, DBMS, OS, CN, C/C++/Java/Python — core CS concepts for placement interviews</div>
+      <div class="pt-type-meta">
+        <span class="badge badge-interview">10–30 Questions</span>
+        <span class="badge badge-applied">Timed</span>
+      </div>
+      <button class="btn btn-primary btn-sm" style="margin-top:16px;width:100%;justify-content:center;">Start Test →</button>
+    </div>
+  </div>
+
+  <!-- History Table -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div class="card-title">Test History</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Type</th><th>Score</th><th>Questions</th><th>Time Taken</th><th>Date</th></tr>
+        </thead>
+        <tbody id="ptHistoryBody">
+          <tr class="empty-row"><td colspan="5">No tests attempted yet. Start your first test!</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIG SCREEN -->
+<div id="practice-config" style="display:none;">
+  <div class="pt-config-card">
+    <div class="pt-config-icon" id="ptConfigIcon">🔢</div>
+    <h2 id="ptConfigTitle">Configure Aptitude Test</h2>
+    <p id="ptConfigDesc" style="color:var(--text2);margin-bottom:28px;font-size:14px;">Sharpen your quantitative reasoning</p>
+    <div class="form-row" style="max-width:420px;margin:0 auto 20px;">
+      <div class="form-group">
+        <label class="form-label">Number of Questions</label>
+        <select class="form-select" id="ptQCount">
+          <option value="10">10 Questions</option>
+          <option value="15">15 Questions</option>
+          <option value="20" selected>20 Questions</option>
+          <option value="25">25 Questions</option>
+          <option value="30">30 Questions</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Time per Question</label>
+        <select class="form-select" id="ptTimePerQ">
+          <option value="30">30 seconds</option>
+          <option value="60" selected>60 seconds</option>
+          <option value="90">90 seconds</option>
+          <option value="120">2 minutes</option>
+        </select>
+      </div>
+    </div>
+    <div id="ptTopicFilter" style="margin-bottom:24px;max-width:480px;margin-left:auto;margin-right:auto;text-align:left;"></div>
+    <div style="display:flex;gap:12px;justify-content:center;">
+      <button class="btn btn-ghost" onclick="showPracticeHome()">← Back</button>
+      <button class="btn btn-primary" onclick="launchTest()" style="padding:10px 36px;">Begin Test →</button>
+    </div>
+  </div>
+</div>
+
+<!-- TEST SCREEN -->
+<div id="practice-test" style="display:none;">
+  <div class="pt-test-header">
+    <div class="pt-test-meta">
+      <span id="ptTestLabel" class="badge badge-test">Aptitude</span>
+      <span id="ptQProgress" style="font-size:14px;color:var(--text2);">Q 1 / 20</span>
+    </div>
+    <div class="pt-timer" id="ptTimer">01:00</div>
+    <button class="btn btn-danger btn-sm" onclick="confirmEndTest()">End Test</button>
+  </div>
+  <div class="pt-progress-bar-bg">
+    <div class="pt-progress-bar-fill" id="ptProgressFill" style="width:0%"></div>
+  </div>
+  <div class="pt-question-card">
+    <div class="pt-q-num" id="ptQNum">Question 1</div>
+    <div class="pt-q-text" id="ptQText">Loading…</div>
+    <div class="pt-options" id="ptOptions"></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;">
+    <div style="font-size:13px;color:var(--text3);" id="ptAnsweredCount">0 answered</div>
+    <button class="btn btn-primary" id="ptNextBtn" onclick="nextQuestion()" disabled>Next →</button>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="practice-result" style="display:none;">
+  <div class="pt-result-card">
+    <div class="pt-result-icon" id="ptResultIcon">🎉</div>
+    <h2 id="ptResultTitle">Test Complete!</h2>
+    <div class="pt-score-ring-wrap">
+      <canvas id="ptResultChart"></canvas>
+      <div class="pt-score-overlay">
+        <div class="score-num" id="ptResultScore">0</div>
+        <div class="score-label">/ 100</div>
+      </div>
+    </div>
+    <div id="ptResultBadge" class="score-badge badge-low" style="margin:8px auto;display:block;text-align:center;width:fit-content;">Needs Work</div>
+    <div class="pt-result-stats">
+      <div class="pt-rs"><div class="pt-rs-val" id="ptResCorrect" style="color:var(--green);">0</div><div class="pt-rs-label">Correct</div></div>
+      <div class="pt-rs"><div class="pt-rs-val" id="ptResWrong" style="color:var(--red);">0</div><div class="pt-rs-label">Wrong</div></div>
+      <div class="pt-rs"><div class="pt-rs-val" id="ptResSkipped" style="color:var(--text2);">0</div><div class="pt-rs-label">Skipped</div></div>
+      <div class="pt-rs"><div class="pt-rs-val" id="ptResTime" style="color:var(--gold);">—</div><div class="pt-rs-label">Time Taken</div></div>
+    </div>
+    <div id="ptResultReview" style="margin-top:24px;text-align:left;"></div>
+    <div style="display:flex;gap:12px;justify-content:center;margin-top:24px;">
+      <button class="btn btn-ghost" onclick="showPracticeHome()">← Back to Tests</button>
+      <button class="btn btn-primary" onclick="retakeTest()">Retake Test 🔄</button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/practice.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  initPage('practice');
+  renderPracticeHome();
+});
+</script>
+{% endblock %}

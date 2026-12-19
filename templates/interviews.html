@@ -1,0 +1,36 @@
+{% extends "base_app.html" %}
+{% block title %}Interviews – PlacementPro{% endblock %}
+{% block page_heading %}Interview Records{% endblock %}
+{% block topbar_actions %}
+  <button class="btn btn-primary btn-sm" onclick="openModal('addInterview')">+ Add Record</button>
+{% endblock %}
+
+{% block page_content %}
+<div class="prep-grid" style="grid-template-columns:1fr 1fr;margin-bottom:20px;">
+  <div class="prep-stat">
+    <div class="prep-stat-val" id="intTotal" style="color:var(--primary-glow);">0</div>
+    <div class="prep-stat-label">Total Rounds</div>
+  </div>
+  <div class="prep-stat">
+    <div class="prep-stat-val" id="intConvRate" style="color:var(--green);">0%</div>
+    <div class="prep-stat-label">Conversion Rate</div>
+  </div>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Company</th><th>Round</th><th>Result</th><th>Actions</th></tr>
+    </thead>
+    <tbody id="intTableBody">
+      <tr class="empty-row"><td colspan="4">No interviews recorded yet.</td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => { initPage('interviews'); renderInterviews(); });
+</script>
+{% endblock %}
